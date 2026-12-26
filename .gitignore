@@ -1,0 +1,102 @@
+# ============================================================
+# BioSeqViz · .gitignore
+# 目标：排除密钥、依赖与日志（对应《计算机网络综合实践项目任务书》二（二）Git 规范）
+# 原则：密钥/证书绝不入库；依赖与构建产物可重建；日志与备份留本地或 OSS
+# ============================================================
+
+# ---------- 1. 密钥、凭证与环境配置（严禁提交） ----------
+.env
+.env.*
+!.env.example
+*.secret
+secrets/
+credentials*.json
+service-account*.json
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+.ssh/
+config/secrets.*
+deploy/.env*
+
+# ---------- 2. 前端依赖与构建产物 ----------
+node_modules/
+dist/
+build/
+.vite/
+.cache/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- 3. Python 后端依赖与缓存 ----------
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------- 4. 日志（Web 访问/错误日志、应用日志、慢查询日志） ----------
+logs/
+log/
+*.log
+*.log.*
+*.out
+*.pid
+*.sock
+nohup.out
+access.log*
+error.log*
+nginx*.log*
+gunicorn*.log*
+
+# ---------- 5. 数据库备份与快照 ----------
+backups/
+backup/
+dump/
+*.sql
+*.sql.gz
+*.dump
+*.db
+*.sqlite3
+
+# ---------- 6. 用户上传与私有数据（避免真实/敏感数据入库） ----------
+uploads/
+media/
+data/private/
+data/raw/
+# 允许提交脱敏/模拟示例数据：!data/sample/
+
+# ---------- 7. 云部署临时文件 ----------
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform/
+deploy/tmp/
+
+# ---------- 8. 编辑器与操作系统 ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
