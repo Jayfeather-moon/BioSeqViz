@@ -43,7 +43,7 @@ def list_sequences():
     user_id = user["uid"] if user else None
     where, params = [], []
 
-    q = args.get("q", "").strip()
+    q = (args.get("q") or args.get("keyword") or "").strip()
     if q:
         where.append("(s.gene_name LIKE ? OR s.accession LIKE ? OR s.organism LIKE ? OR s.sequence LIKE ?)")
         params.extend([f"%{q}%"] * 4)

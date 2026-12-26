@@ -11,6 +11,7 @@ bp = Blueprint("import_fasta", __name__, url_prefix="/api/sequences")
 
 
 @bp.post("/import-fasta")
+@bp.post("/import")
 @login_required
 def import_fasta():
     data = request.get_json(silent=True) or {}

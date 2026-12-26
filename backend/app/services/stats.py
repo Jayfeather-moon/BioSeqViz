@@ -12,7 +12,7 @@ def compute_composition(seq: str, seq_type: str = "DNA"):
     g = counts.get("G", 0)
     n = counts.get("N", 0)
     effective = length - n
-    gc = round((g + c) / effective * 100, 2) if effective > 0 else 0.0
+    gc = round((g + c) / effective * 100, 2) if (effective > 0 and seq_type in ("DNA", "RNA")) else 0.0
     alphabet = {"DNA": "ATCGN", "RNA": "AUGCN"}.get(seq_type, "ACDEFGHIKLMNPQRSTVWY")
     distribution = [
         {"base": ch, "count": counts.get(ch, 0), "ratio": round(counts.get(ch, 0) / length * 100, 2)}
