@@ -1,0 +1,48 @@
+# 更新日志（CHANGELOG）
+
+本项目执行「**每次更新必记日志、必同步 GitHub**」的约定：任何代码、文档、配置、数据库脚本或原型变更，均须先在本文件追加条目，再以规范提交信息提交，并同时推送至 GitHub 的 `master` 与 `dev` 分支，使更新日志与远端提交历史一一对应。
+
+## 记录规范
+
+- 版本号按 `v主版本.次版本.修订号` 递增；尚未归档的变更记入 `[Unreleased]`。
+- 分类使用：`Added`（新增）、`Changed`（变更）、`Fixed`（修复）、`Docs`（文档）、`Chore`（工程维护）。
+- 每条尽量标注对应提交短哈希，便于答辩证据追溯；涉及云端部署与安全加固的更新须附控制台/命令截图说明。
+
+---
+
+## [Unreleased]
+
+## [v0.2.1] - 2026-12-26
+
+### Added
+- 新增 `CHANGELOG.md` 更新日志与「更新即同步 GitHub」协作约定，并在 `README.md` 中明确执行步骤。
+
+### Fixed
+- 修复本地开发服务报错 `[plugin:vite:import-analysis] Install @vitejs/plugin-vue to handle .vue files`：根因为依赖安装期间 `vite.config.js` 变更触发 Vite 自动重启，重启时 Vue 插件尚未就绪导致模块图缓存失效；通过终止旧进程、清理 `node_modules/.vite` 缓存并重启 `npm run dev` 恢复，SFC 编译与 `/api` 代理均验证正常。
+
+## [v0.2.0] - 2026-12-26
+
+### Added
+- 建立 `frontend/`（Vue 3 + Vite + Element Plus + Vue Router + Axios）、`backend/`（Flask 3.1 + Biopython）、`database/`（MySQL 8.0 / SQLite 双结构）三层前后端分离工程，共 8 张业务表。
+- 实现 9 项功能：FASTA 批量解析与导入、GC/碱基组成统计、功能注释版本追溯、标签与收藏夹、多维检索、隐私扫描与质量评分、BH-FDR 差异表达火山图、4PL IC50 拟合与 96/384 孔板筛选、KM 生存曲线与 Log-rank 检验，以及「收藏序列集 → 送入分析 → 结果回存 `analysis_result`」闭环。
+- 实现参数化查询、PBKDF2-HMAC-SHA256 加盐哈希、HMAC 签名令牌、访问日志与关键操作日志，并提供覆盖 15 个核心接口的自动化自检脚本 `backend/tests/test_api.py`。
+- 前端对齐参考原型 `bioseqviz-prototype.html`：5 个专业分析视图、左侧 340px 序列资产库、输入联动条与阈值滑块实时重算，`npm run build` 通过。
+
+### Docs
+- 同步 14 章正式版 `docs/选题说明表.md`（保留小组规模 1 人），新增 `docs/三层架构说明.md` 与 `docs/开发部署指南.md`。
+
+### Chore
+- `dev` 分支累计 33 次写明具体改动的规范提交（无空泛提交信息），经 `--no-ff` 合并至 `master`，对应 `8572e88` 至 `55a5d04`。
+
+## [v0.1.0] - 2026-12-26
+
+### Added
+- 创建 GitHub 远程仓库 `https://github.com/Jayfeather-moon/BioSeqViz`，建立 `master` / `dev` 双分支。
+- 提交第一版：`.gitignore`（排除密钥、依赖、日志、备份与私有数据）、`README.md`、`docs/选题说明表.md`、`prototype/index.html`（BioSeqViz 核心功能联动闭环原型图）。
+
+### Changed
+- 按用户编辑将选题说明表小组规模调整为 1 人并规范 Markdown 表格排版（`d6a5bb8`）。
+
+---
+
+参考提交：`9dd0372`（初始化）、`d6a5bb8`（选题说明表修订）、`55a5d04`（三层实现合并）、`91bffad`（依赖锁定文件）。
