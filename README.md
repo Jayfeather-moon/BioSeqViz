@@ -42,11 +42,27 @@
 ```
 .
 ├── .gitignore          # 排除密钥、依赖、日志、备份与上传数据
+├── .env.example        # 环境变量模板（不含真实凭据）
 ├── README.md           # 项目说明
-├── docs/               # 选题说明表与文档
-└── prototype/          # 核心功能原型图（离线可打开）
+├── docs/               # 14 章选题说明表、三层架构说明、开发部署指南
+├── prototype/          # 融合版高保真交互原型（离线可打开）
+├── database/           # MySQL 8.0 / SQLite 结构脚本
+├── backend/            # Flask 服务端、分析服务、API 与自检脚本
+└── frontend/           # Vue 3 + Vite + Element Plus 前端
 ```
+
+## 本地运行
+
+```bash
+# 后端（默认 SQLite，自动初始化 7 条示例序列）
+cd backend && ../.venv/Scripts/python.exe run.py
+
+# 前端（另开终端，Vite 代理 /api 至 127.0.0.1:5000）
+cd frontend && npm install && npm run dev
+```
+
+演示账号 `demo` / `demo123456`。详细生产部署（MySQL 8.0 / Nginx / Gunicorn / HTTPS）见 `docs/开发部署指南.md`。
 
 ## 原型图
 
-打开 `prototype/index.html` 可查看「序列资产库 ↔ BioViz 专业分析引擎」联动闭环的高保真单屏原型。
+打开 `prototype/index.html` 可查看「序列资产库 ↔ BioViz 专业分析引擎」联动闭环的高保真单屏原型；前端页面与该原型视觉、交互一致，数据全部来自后端 API。

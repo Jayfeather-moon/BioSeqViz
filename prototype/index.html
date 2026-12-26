@@ -3,283 +3,453 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BioSeqViz 核心功能原型图</title>
+<title>BioSeqViz · 生物信息序列注释与可视化分析平台</title>
 <style>
-  :root{
-    --bg:#eef2f7; --card:#ffffff; --line:#e2e8f0; --line2:#cbd5e1;
-    --ink:#0f172a; --ink2:#475569; --ink3:#94a3b8;
-    --primary:#2563eb; --primary-soft:#eff6ff; --teal:#0d9488; --teal-soft:#f0fdfa;
-    --up:#e11d48; --down:#0284c7; --warn:#d97706; --warn-soft:#fffbeb;
-    --shadow:0 6px 22px rgba(15,23,42,.07);
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding:18px;display:flex;justify-content:center}
-  .app{width:1400px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
-
-  /* 顶栏 */
-  .topbar{height:58px;display:flex;align-items:center;padding:0 20px;gap:18px;border-bottom:1px solid var(--line);background:#fbfdff}
-  .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:.2px}
-  .logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800}
-  .logo small{display:block;font-size:10px;color:var(--ink3);font-weight:500;margin-top:1px}
-  .nav{display:flex;gap:4px;margin-left:26px}
-  .nav span{padding:7px 13px;border-radius:7px;font-size:12px;color:var(--ink2)}
-  .nav span.on{background:var(--primary-soft);color:var(--primary);font-weight:600}
-  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--ink3)}
-  .https{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;border-radius:20px;font-weight:600}
-  .avatar{width:28px;height:28px;border-radius:50%;background:#e0e7ff;color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
-
-  /* 主体两栏 */
-  .main{display:grid;grid-template-columns:470px 66px 1fr;min-height:670px}
-
-  /* 左：序列资产库 */
-  .library{border-right:1px solid var(--line);padding:16px 16px 14px;display:flex;flex-direction:column;background:#fcfdff}
-  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-  .panel-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}
-  .badge{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--primary-soft);color:var(--primary);font-weight:600}
-  .panel-sub{font-size:10px;color:var(--ink3)}
-  .search{display:flex;gap:6px;margin-bottom:9px}
-  .search input{flex:1;border:1px solid var(--line2);border-radius:7px;padding:7px 10px;font-size:11px;color:var(--ink);outline:none;background:#fff}
-  .btn{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:7px 11px;font-size:11px;color:var(--ink2);cursor:pointer;font-weight:600}
-  .btn-pri{background:var(--primary);border-color:var(--primary);color:#fff}
-  .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
-  .chip{font-size:10px;padding:4px 9px;border:1px solid var(--line);border-radius:20px;color:var(--ink2);background:#fff}
-  .chip.on{background:var(--teal-soft);border-color:#99f6e4;color:var(--teal);font-weight:600}
-  .seq-list{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;flex:1}
-  .seq{border-bottom:1px solid var(--line);padding:9px 10px;display:flex;gap:9px;align-items:flex-start}
-  .seq:last-child{border-bottom:none}
-  .seq.sel{background:#f5f9ff}
-  .seq input{margin-top:3px;accent-color:var(--primary);width:13px;height:13px}
-  .seq-body{flex:1;min-width:0}
-  .seq-row1{display:flex;align-items:center;gap:6px}
-  .gene{font-size:12px;font-weight:700;color:var(--ink)}
-  .type{font-size:9px;padding:1px 5px;border-radius:4px;font-weight:700}
-  .t-DNA{background:#dbeafe;color:#1d4ed8}.t-RNA{background:#fae8ff;color:#a21caf}.t-PRO{background:#dcfce7;color:#15803d}
-  .star{margin-left:auto;color:var(--warn);font-size:13px}
-  .seq-row2{font-size:10px;color:var(--ink3);margin-top:3px}
-  .seq-row3{display:flex;gap:6px;align-items:center;margin-top:5px;flex-wrap:wrap}
-  .tag{font-size:9px;padding:2px 6px;border-radius:4px;background:#f1f5f9;color:var(--ink2)}
-  .gc{font-size:9px;color:var(--teal);font-weight:700;margin-left:auto}
-  .lib-foot{margin-top:10px;display:flex;gap:8px;align-items:center}
-  .send{flex:1;background:var(--primary);color:#fff;border:none;border-radius:8px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(37,99,235,.25)}
-  .lib-foot .hint{font-size:10px;color:var(--ink3);white-space:nowrap}
-
-  /* 中间联动箭头 */
-  .connector{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#f8fbff,#f0f7ff);position:relative}
-  .connector .line{width:2px;height:100%;background:repeating-linear-gradient(180deg,var(--primary) 0 6px,transparent 6px 12px);opacity:.45;position:absolute}
-  .conn-badge{position:relative;z-index:1;background:#fff;border:1.5px solid var(--primary);color:var(--primary);border-radius:10px;padding:10px 6px;font-size:10px;font-weight:700;text-align:center;line-height:1.5;box-shadow:0 3px 10px rgba(37,99,235,.12)}
-  .conn-badge b{display:block;font-size:16px;margin-bottom:2px}
-
-  /* 右：专业分析引擎 */
-  .workbench{padding:16px 18px 14px;display:flex;flex-direction:column;background:#fff}
-  .input-bar{display:flex;align-items:center;gap:8px;background:var(--teal-soft);border:1px solid #99f6e4;border-radius:8px;padding:8px 11px;margin-bottom:12px;font-size:11px;color:#115e59}
-  .input-bar b{font-weight:700}
-  .pill{background:#fff;border:1px solid #99f6e4;border-radius:5px;padding:2px 7px;font-size:10px;color:var(--teal);font-weight:700}
-  .input-bar .right{margin-left:auto;font-size:10px;color:#0f766e}
-  .tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:13px}
-  .tab{padding:8px 13px;font-size:11px;color:var(--ink2);border-bottom:2px solid transparent;cursor:pointer;font-weight:600}
-  .tab.on{color:var(--primary);border-bottom-color:var(--primary)}
-  .chart-area{display:grid;grid-template-columns:1fr 178px;gap:14px;flex:1}
-  .chart-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
-  .chart-title{font-size:12px;font-weight:700;margin-bottom:2px}
-  .chart-sub{font-size:10px;color:var(--ink3);margin-bottom:8px}
-  .stats{display:flex;gap:8px;margin-bottom:8px}
-  .stat{flex:1;border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:#fbfdff}
-  .stat span{display:block;font-size:9px;color:var(--ink3)}
-  .stat b{font-size:16px;font-weight:800}
-  .stat .r{color:var(--up)}.stat .b{color:var(--down)}.stat .g{color:var(--ink)}
-  .slider-box{border:1px solid var(--line);border-radius:9px;padding:11px;background:#fbfdff;margin-bottom:10px}
-  .slider-box h4{font-size:11px;margin-bottom:8px;color:var(--ink)}
-  .slider-box label{font-size:10px;color:var(--ink2);display:flex;justify-content:space-between;margin-top:7px}
-  .slider-box input[type=range]{width:100%;accent-color:var(--primary);margin-top:3px}
-  .legend{font-size:10px;color:var(--ink2);display:flex;flex-direction:column;gap:5px;padding:6px 2px}
-  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-  .mini-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-  .mini{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fbfdff}
-  .mini h5{font-size:10px;color:var(--ink2);margin-bottom:6px;display:flex;justify-content:space-between}
-  .mini h5 span{color:var(--teal);font-weight:700}
-  .save-row{display:flex;align-items:center;justify-content:space-between;margin-top:11px}
-  .save-row .note{font-size:10px;color:var(--ink3)}
-  .save-btn{background:var(--teal);color:#fff;border:none;border-radius:7px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer}
-
-  /* 底部闭环条 */
-  .loop{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#0f172a;color:#e2e8f0;font-size:11px}
-  .loop .label{font-weight:700;color:#93c5fd;white-space:nowrap}
-  .step{display:flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #334155;border-radius:20px;padding:5px 11px;white-space:nowrap}
-  .step em{font-style:normal;width:16px;height:16px;border-radius:50%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
-  .arrow{color:#64748b}
-  .loop .tail{margin-left:auto;color:#94a3b8;font-size:10px;text-align:right;line-height:1.5}
-  .caption{text-align:center;font-size:11px;color:var(--ink2);padding:10px 0 2px}
+:root{
+  --bg:#f7f9fc; --panel:#ffffff; --ink:#1f2937; --muted:#64748b; --line:#e5eaf1;
+  --blue:#185fa5; --blue50:#e6f1fb; --teal:#0f6e56; --teal50:#e1f5ee;
+  --coral:#d85a30; --amber:#ba7517; --purple:#534ab7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.5}
+.topbar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);padding:0 20px;height:56px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:15px}
+.brand h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+.brand span{font-size:11px;color:var(--muted)}
+.nav{display:flex;gap:6px}
+.nav a{padding:6px 12px;border-radius:6px;color:var(--muted);text-decoration:none;cursor:pointer}
+.nav a.on{background:var(--blue50);color:var(--blue);font-weight:500}
+.user{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--teal50);color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:600}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px;height:calc(100vh - 56px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.phead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.phead h2{font-size:14px;font-weight:600}
+.phead .sub{font-size:11px;color:var(--muted)}
+.lib-controls{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.search input{border:0;background:transparent;outline:0;flex:1;font-size:12px;color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);cursor:pointer;background:#fff}
+.chip.on{background:var(--blue50);border-color:#b5d4f4;color:var(--blue)}
+.lib-list{flex:1;overflow-y:auto;padding:8px}
+.seq-item{border:1px solid var(--line);border-radius:9px;padding:10px;margin-bottom:8px;cursor:pointer;transition:border-color .15s,background .15s}
+.seq-item:hover{border-color:#b5d4f4}
+.seq-item.sel{border-color:var(--blue);background:var(--blue50)}
+.seq-top{display:flex;align-items:center;gap:8px}
+.seq-top input[type=checkbox]{accent-color:var(--blue);width:14px;height:14px;cursor:pointer}
+.seq-gene{font-weight:600;font-size:13px}
+.seq-acc{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.badge{font-size:10px;padding:1px 6px;border-radius:4px;font-weight:500}
+.b-dna{background:var(--blue50);color:var(--blue)}
+.b-rna{background:var(--teal50);color:var(--teal)}
+.b-prot{background:#f3eefe;color:var(--purple)}
+.star{margin-left:auto;cursor:pointer;font-size:15px;color:#cbd5e1;user-select:none}
+.star.on{color:var(--amber)}
+.seq-meta{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:5px;padding-left:22px}
+.seq-tags{display:flex;gap:4px;margin-top:6px;padding-left:22px;flex-wrap:wrap}
+.tag{font-size:10px;background:var(--bg);border:1px solid var(--line);color:var(--muted);padding:1px 6px;border-radius:4px}
+.lib-foot{padding:12px 14px;border-top:1px solid var(--line);background:#fafcff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;color:#fff;background:var(--blue)}
+.btn:hover{opacity:.92}
+.btn.full{width:100%}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.work{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.input-bar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.input-bar .lb{font-size:12px;font-weight:600;color:var(--blue)}
+.input-pills{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.pill{font-size:11px;background:var(--blue50);color:var(--blue);padding:3px 9px;border-radius:99px}
+.empty-in{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 16px;background:var(--panel);border-radius:12px 12px 0 0}
+.tab{padding:12px 14px;font-size:12px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--blue);border-color:var(--blue);font-weight:500}
+.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:0 0 12px 12px;padding:18px 20px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.card-head h3{font-size:14px;font-weight:600}
+.card-head p{font-size:11px;color:var(--muted);margin-top:2px}
+.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.controls label{display:flex;align-items:center;gap:6px}
+.controls input[type=range]{width:110px;accent-color:var(--blue)}
+.controls select{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;color:var(--ink);background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.kpi .v{font-size:18px;font-weight:600;color:var(--ink)}
+.kpi .k{font-size:11px;color:var(--muted);margin-top:2px}
+.svg-wrap{width:100%;overflow-x:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.insight{background:var(--teal50);border:1px solid #bfe6d8;border-radius:9px;padding:10px 12px}
+.insight .v{font-size:15px;font-weight:600;color:var(--teal)}
+.insight .k{font-size:11px;color:var(--teal);opacity:.85}
+.detail-box{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px;font-size:12px}
+.detail-box h4{font-size:12px;font-weight:600;margin-bottom:8px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:11px;word-break:break-all;color:var(--muted);line-height:1.7}
+.anno{border-left:2px solid var(--blue);padding-left:10px;margin:6px 0;font-size:11px}
+.anno b{color:var(--blue)}
+.toast{position:fixed;bottom:24px;right:24px;background:#1f2937;color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:translateY(0)}
+.footer-note{font-size:11px;color:var(--muted);padding:2px 2px 8px}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="logo"><div class="logo-mark">B</div><div>BioSeqViz<small>生物信息序列注释与可视化分析平台</small></div></div>
-    <nav class="nav"><span class="on">序列资产库 × 分析工作台</span><span>注释与版本</span><span>分析方案库</span><span>日志与备份</span></nav>
-    <div class="topbar-right"><span class="https">🔒 HTTPS · 阿里云 ECS</span><span>bioseqviz.example.cn</span><div class="avatar">研</div></div>
-  </header>
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">B</div>
+    <div><h1>BioSeqViz</h1><span>生物信息序列注释与可视化分析平台</span></div>
+  </div>
+  <div class="nav">
+    <a class="on" onclick="nav(this)">序列资产库</a>
+    <a onclick="nav(this)">分析工作台</a>
+    <a onclick="nav(this)">我的收藏</a>
+    <a onclick="nav(this)">方案历史 <span id="navPlanCount">(0)</span></a>
+  </div>
+  <div class="user"><div class="avatar">Z</div> 课题组用户</div>
+</div>
 
-  <div class="main">
-    <!-- 左：序列资产库 -->
-    <section class="library">
-      <div class="panel-head">
-        <div class="panel-title">序列资产库 <span class="badge">A 组</span></div>
-        <div class="panel-sub">共 7 条 · 已选 <b id="selCount">3</b> 条</div>
+<div class="layout">
+  <!-- 左：序列资产库 -->
+  <div class="panel">
+    <div class="phead"><h2>序列资产库</h2><span class="sub" id="libCount">0 条</span></div>
+    <div class="lib-controls">
+      <div class="search"><span style="color:#94a3b8">⌕</span><input id="search" placeholder="搜索基因名 / ID / 物种 / 标签…" oninput="renderLib()"></div>
+      <div class="chips" id="typeChips">
+        <span class="chip on" data-t="ALL" onclick="setType('ALL')">全部</span>
+        <span class="chip" data-t="DNA" onclick="setType('DNA')">DNA</span>
+        <span class="chip" data-t="RNA" onclick="setType('RNA')">RNA</span>
+        <span class="chip" data-t="PROTEIN" onclick="setType('PROTEIN')">蛋白</span>
+        <span class="chip" data-t="FAV" onclick="setType('FAV')">★ 收藏</span>
       </div>
-      <div class="search"><input value="肿瘤 / TP53 / EGFR" placeholder="按基因名、ID、物种、GO 术语、motif 检索"><button class="btn">导入 FASTA</button></div>
-      <div class="chips"><span class="chip on">全部</span><span class="chip">DNA</span><span class="chip">RNA</span><span class="chip">蛋白</span><span class="chip">★ 我的收藏</span><span class="chip">GC 40–60%</span><span class="chip">motif 子串</span></div>
-      <div class="seq-list">
-        <div class="seq sel"><input type="checkbox" checked class="pick"><div class="seq-body"><div class="seq-row1"><span class="gene">TP53</span><span class="type t-DNA">DNA</span><span class="star">★</span></div><div class="seq-row2">NM_000546 · Homo sapiens · 1,182 bp · v3 注释</div><div class="seq-row3"><span class="tag">肿瘤相关</span><span class="tag">收藏夹</span><span class="gc">GC 48.2%</span></div></div></div>
-        <div class="seq sel"><input type="checkbox" checked class="pick"><div class="seq-body"><div class="seq-row1"><span class="gene">EGFR</span><span class="type t-DNA">DNA</span><span class="star">★</span></div><div class="seq-row2">NM_005228 · Homo sapiens · 1,210 bp · v2 注释</div><div class="seq-row3"><span class="tag">靶向药</span><span class="tag">收藏夹</span><span class="gc">GC 51.6%</span></div></div></div>
-        <div class="seq"><input type="checkbox" class="pick"><div class="seq-body"><div class="seq-row1"><span class="gene">BRCA1</span><span class="type t-DNA">DNA</span></div><div class="seq-row2">NM_007294 · Homo sapiens · 5,592 bp · v1 注释</div><div class="seq-row3"><span class="tag">肿瘤相关</span><span class="gc">GC 44.8%</span></div></div></div>
-        <div class="seq sel"><input type="checkbox" checked class="pick"><div class="seq-body"><div class="seq-row1"><span class="gene">p53_protein</span><span class="type t-PRO">蛋白</span><span class="star">★</span></div><div class="seq-row2">NP_000537 · Homo sapiens · 393 aa · v2 注释</div><div class="seq-row3"><span class="tag">实验待验证</span><span class="tag">收藏夹</span><span class="gc">组成已统计</span></div></div></div>
-        <div class="seq"><input type="checkbox" class="pick"><div class="seq-body"><div class="seq-row1"><span class="gene">APOE</span><span class="type t-DNA">DNA</span></div><div class="seq-row2">NM_000041 · Homo sapiens · 952 bp · v1 注释</div><div class="seq-row3"><span class="tag">神经退行</span><span class="gc">GC 57.3%</span></div></div></div>
-        <div class="seq"><input type="checkbox" class="pick"><div class="seq-body"><div class="seq-row1"><span class="gene">IL6_mRNA</span><span class="type t-RNA">RNA</span></div><div class="seq-row2">NM_000600 · Homo sapiens · 639 bp · v1 注释</div><div class="seq-row3"><span class="tag">炎症因子</span><span class="gc">GC 46.1%</span></div></div></div>
-        <div class="seq"><input type="checkbox" class="pick"><div class="seq-body"><div class="seq-row1"><span class="gene">KRAS</span><span class="type t-DNA">DNA</span><span class="star">★</span></div><div class="seq-row2">NM_004985 · Homo sapiens · 567 bp · v2 注释</div><div class="seq-row3"><span class="tag">靶向药</span><span class="gc">GC 49.9%</span></div></div></div>
-      </div>
-      <div class="lib-foot"><button class="send" id="sendBtn">送入分析工作台（<span id="sendNum">3</span>）</button><span class="hint">FASTA 解析 · 注释版本</span></div>
-    </section>
-
-    <!-- 联动 -->
-    <div class="connector"><div class="line"></div><div class="conn-badge"><b>→</b>一键<br>数据<br>联动</div></div>
-
-    <!-- 右：BioViz 专业分析引擎 -->
-    <section class="workbench">
-      <div class="panel-head" style="margin-bottom:9px">
-        <div class="panel-title">BioViz 专业分析引擎 <span class="badge" style="background:var(--teal-soft);color:var(--teal)">B 组</span></div>
-        <div class="panel-sub">领域算法 · 结果可复现</div>
-      </div>
-      <div class="input-bar">当前分析输入：<b>TP53、EGFR、p53_protein</b> <span class="pill">来自「收藏夹 / 肿瘤相关」</span><span class="right">已按选中序列实时重算</span></div>
-      <div class="tabs"><span class="tab">数据总览</span><span class="tab on">差异表达火山图</span><span class="tab">剂量-反应 IC50</span><span class="tab">生存分析 KM</span><span class="tab">孔板筛选</span></div>
-
-      <div class="chart-area">
-        <div class="chart-card">
-          <div class="chart-title">差异表达分析 · 火山图</div>
-          <div class="chart-sub">log2FC 与校正 P 值（BH-FDR）双维度，拖动阈值实时重算显著基因数</div>
-          <div class="stats"><div class="stat"><span>显著上调</span><b class="r" id="upNum">128</b></div><div class="stat"><span>显著下调</span><b class="b" id="downNum">94</b></div><div class="stat"><span>阈下非显著</span><b class="g">1,438</b></div></div>
-          <svg viewBox="0 0 600 250" style="width:100%;display:block">
-            <rect x="42" y="8" width="540" height="206" fill="#fbfdff" stroke="#e2e8f0"/>
-            <!-- 网格 -->
-            <g stroke="#edf2f7" stroke-width="1">
-              <line x1="42" y1="59" x2="582" y2="59"/><line x1="42" y1="110" x2="582" y2="110"/><line x1="42" y1="161" x2="582" y2="161"/>
-              <line x1="177" y1="8" x2="177" y2="214"/><line x1="312" y1="8" x2="312" y2="214"/><line x1="447" y1="8" x2="447" y2="214"/>
-            </g>
-            <!-- 阈值线 -->
-            <line x1="177" y1="8" x2="177" y2="214" stroke="#94a3b8" stroke-dasharray="4 4"/>
-            <line x1="447" y1="8" x2="447" y2="214" stroke="#94a3b8" stroke-dasharray="4 4"/>
-            <line x1="42" y1="64" x2="582" y2="64" stroke="#94a3b8" stroke-dasharray="4 4"/>
-            <text x="449" y="20" font-size="9" fill="#64748b">+1</text><text x="164" y="20" font-size="9" fill="#64748b">-1</text><text x="46" y="61" font-size="9" fill="#64748b">P=0.05</text>
-            <!-- 非显著点 -->
-            <g fill="#cbd5e1" opacity=".85">
-              <circle cx="120" cy="160" r="3"/><circle cx="150" cy="130" r="3"/><circle cx="200" cy="185" r="3"/><circle cx="230" cy="145" r="3"/><circle cx="270" cy="170" r="3"/><circle cx="295" cy="120" r="3"/><circle cx="320" cy="190" r="3"/><circle cx="350" cy="150" r="3"/><circle cx="380" cy="180" r="3"/><circle cx="410" cy="125" r="3"/><circle cx="430" cy="165" r="3"/><circle cx="480" cy="190" r="3"/><circle cx="510" cy="140" r="3"/><circle cx="540" cy="175" r="3"/><circle cx="190" cy="100" r="3"/><circle cx="360" cy="98" r="3"/><circle cx="465" cy="105" r="3"/>
-            </g>
-            <!-- 下调点 -->
-            <g fill="#0284c7">
-              <circle cx="90" cy="52" r="4"/><circle cx="115" cy="38" r="4"/><circle cx="145" cy="26" r="4"/><circle cx="105" cy="82" r="4"/><circle cx="160" cy="55" r="4"/><circle cx="130" cy="18" r="3.5"/><circle cx="70" cy="70" r="3.5"/>
-            </g>
-            <!-- 上调点 -->
-            <g fill="#e11d48">
-              <circle cx="470" cy="45" r="4"/><circle cx="505" cy="28" r="4"/><circle cx="535" cy="18" r="4"/><circle cx="490" cy="78" r="4"/><circle cx="552" cy="52" r="4"/><circle cx="515" cy="55" r="3.5"/><circle cx="565" cy="30" r="3.5"/><circle cx="460" cy="24" r="4"/>
-            </g>
-            <!-- 高亮基因 -->
-            <circle cx="505" cy="28" r="7" fill="none" stroke="#e11d48" stroke-width="1.6"/>
-            <text x="515" y="27" font-size="10" font-weight="700" fill="#be123c">TP53</text>
-            <circle cx="470" cy="45" r="7" fill="none" stroke="#e11d48" stroke-width="1.6"/>
-            <text x="426" y="44" font-size="10" font-weight="700" fill="#be123c">EGFR</text>
-            <circle cx="145" cy="26" r="7" fill="none" stroke="#0284c7" stroke-width="1.6"/>
-            <text x="154" y="25" font-size="10" font-weight="700" fill="#0369a1">p53_path</text>
-            <!-- 轴 -->
-            <line x1="42" y1="214" x2="582" y2="214" stroke="#64748b"/><line x1="42" y1="8" x2="42" y2="214" stroke="#64748b"/>
-            <text x="288" y="238" font-size="10" fill="#475569" text-anchor="middle">log2 Fold Change</text>
-            <text x="14" y="115" font-size="10" fill="#475569" text-anchor="middle" transform="rotate(-90 14 115)">-log10(P adj)</text>
-          </svg>
-        </div>
-        <div>
-          <div class="slider-box">
-            <h4>阈值控制（实时重算）</h4>
-            <label>|log2FC| <b>1.0</b></label><input id="fc" type="range" min="0.5" max="3" step="0.1" value="1">
-            <label>校正 P 值 <b>0.05</b></label><input id="pv" type="range" min="0.001" max="0.1" step="0.001" value="0.05">
-          </div>
-          <div class="slider-box" style="margin-bottom:0">
-            <h4>图例</h4>
-            <div class="legend"><span><i style="background:#e11d48"></i>显著上调</span><span><i style="background:#0284c7"></i>显著下调</span><span><i style="background:#cbd5e1"></i>非显著</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="mini-row">
-        <div class="mini"><h5>选中序列 GC / 组成重算 <span>数据总览</span></h5>
-          <svg viewBox="0 0 220 44" style="width:100%">
-            <rect x="8" y="14" width="26" height="26" fill="#2563eb"/><text x="21" y="10" font-size="8" fill="#475569" text-anchor="middle">A</text>
-            <rect x="52" y="6" width="26" height="34" fill="#0d9488"/><text x="65" y="10" font-size="8" fill="#475569" text-anchor="middle">T</text>
-            <rect x="96" y="10" width="26" height="30" fill="#d97706"/><text x="109" y="10" font-size="8" fill="#475569" text-anchor="middle">G</text>
-            <rect x="140" y="8" width="26" height="32" fill="#7c3aed"/><text x="153" y="10" font-size="8" fill="#475569" text-anchor="middle">C</text>
-            <text x="184" y="27" font-size="10" font-weight="700" fill="#0d9488">GC 50.1%</text>
-          </svg>
-        </div>
-        <div class="mini"><h5>剂量-反应 IC50 <span>4PL 拟合</span></h5>
-          <svg viewBox="0 0 220 44" style="width:100%">
-            <line x1="6" y1="40" x2="210" y2="40" stroke="#cbd5e1"/><line x1="6" y1="4" x2="6" y2="40" stroke="#cbd5e1"/>
-            <path d="M8 7 C 70 7, 95 34, 150 38 L 205 39" fill="none" stroke="#e11d48" stroke-width="2"/>
-            <circle cx="112" cy="24" r="3.5" fill="#d97706"/><text x="118" y="20" font-size="9" font-weight="700" fill="#b45309">IC50 2.4 μM</text>
-          </svg>
-        </div>
-        <div class="mini"><h5>96 孔板筛选 <span>Z' = 0.78</span></h5>
-          <svg viewBox="0 0 220 44" style="width:100%">
-            <g id="plate"></g>
-          </svg>
-        </div>
-      </div>
-      <div class="save-row"><span class="note">分析结果回存 analysis_result 表，绑定选中序列 / 收藏集，支持复现与组员共享</span><button class="save-btn" id="saveBtn">保存分析方案</button></div>
-    </section>
+    </div>
+    <div class="lib-list" id="libList"></div>
+    <div class="lib-foot">
+      <button class="btn full" id="sendBtn" disabled onclick="sendToAnalysis()">送入分析工作台（已选 <span id="selCount">0</span> 条）</button>
+      <div style="font-size:10px;color:var(--muted);margin-top:7px;text-align:center">勾选序列作为分析输入 · 点条目查看注释与版本</div>
+    </div>
   </div>
 
-  <div class="loop">
-    <span class="label">核心联动闭环</span>
-    <span class="step"><em>1</em>收藏 / 标签筛选序列集</span><span class="arrow">→</span>
-    <span class="step"><em>2</em>一键送入 BioViz 分析</span><span class="arrow">→</span>
-    <span class="step"><em>3</em>结果回存 · 可复现</span>
-    <span class="tail">界面仅呈现生物医药功能；HTTPS / VPC / 安全组 / 日志备份 / 域名解析作为部署证据层写入报告</span>
+  <!-- 右：分析工作台 -->
+  <div class="work">
+    <div class="input-bar">
+      <span class="lb">当前分析输入</span>
+      <div class="input-pills" id="inputPills"><span class="empty-in">尚未送入序列 — 请从左侧勾选并送入，或直接使用示例数据</span></div>
+      <button class="btn ghost sm" onclick="loadDemo()">载入示例集</button>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" id="tabs">
+        <div class="tab on" data-v="overview" onclick="setView('overview')">数据总览</div>
+        <div class="tab" data-v="volcano" onclick="setView('volcano')">差异表达火山图</div>
+        <div class="tab" data-v="dose" onclick="setView('dose')">剂量-反应 IC50</div>
+        <div class="tab" data-v="km" onclick="setView('km')">生存分析 KM</div>
+        <div class="tab" data-v="plate" onclick="setView('plate')">孔板筛选</div>
+      </div>
+      <div class="chart-card" id="chartCard"></div>
+    </div>
+    <div class="footer-note">BioSeqViz 原型 · 序列资产库（FASTA 解析 / 注释版本 / 标签收藏 / 多维检索）与 BioViz 专业分析引擎联动 · 灰底为课程部署与证据层，不在界面体现</div>
   </div>
 </div>
-<div class="caption">BioSeqViz 核心功能原型图 · 序列资产库（A 组）× 专业分析引擎（B 组）· B/S 前后端分离</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-  // 96 孔板缩略热图
-  (function(){
-    var g=document.getElementById('plate'), s='';
-    var colors=['#fee2e2','#fecaca','#fca5a5','#f87171','#ef4444','#dc2626'];
-    for(var r=0;r<4;r++)for(var c=0;c<12;c++){
-      var hot=((r*12+c)%7===0)||(r===1&&c>3&&c<9);
-      var col=hot?colors[3+(c%3)]:'#e2e8f0';
-      s+='<rect x="'+(6+c*11)+'" y="'+(4+r*9)+'" width="9" height="7" rx="1.5" fill="'+col+'"/>';
-    }
-    s+='<rect x="5" y="3" width="134" height="38" rx="2" fill="none" stroke="#d97706" stroke-dasharray="3 2"/>';
-    s+='<text x="146" y="20" font-size="9" fill="#64748b">边缘孔</text><text x="146" y="32" font-size="9" fill="#b45309">橙框标记</text>';
-    g.innerHTML=s;
-  })();
-  // 勾选序列联动计数
-  var picks=document.querySelectorAll('.pick');
-  function count(){var n=0;picks.forEach(function(p){if(p.checked)n++;});document.getElementById('selCount').textContent=n;document.getElementById('sendNum').textContent=n;}
-  picks.forEach(function(p){p.addEventListener('change',count)});
-  // 阈值滑块联动显著基因数（示意）
-  var fc=document.getElementById('fc'),pv=document.getElementById('pv');
-  function recalc(){
-    var f=parseFloat(fc.value), p=parseFloat(pv.value);
-    var up=Math.round(128*(1/f)*Math.min(1.4,0.05/p*0.7));
-    var dn=Math.round(94*(1/f)*Math.min(1.4,0.05/p*0.7));
-    document.getElementById('upNum').textContent=up;
-    document.getElementById('downNum').textContent=dn;
-    fc.previousElementSibling.querySelector('b').textContent=f.toFixed(1);
-    pv.previousElementSibling.querySelector('b').textContent=p.toFixed(3);
-  }
-  fc.addEventListener('input',recalc);pv.addEventListener('input',recalc);
-  // 保存方案反馈
-  var saved=0;
-  document.getElementById('saveBtn').addEventListener('click',function(){saved++;this.textContent='已保存方案（'+saved+'）';});
-  document.getElementById('sendBtn').addEventListener('click',function(){
-    var n=0;picks.forEach(function(p){if(p.checked)n++;});
-    document.querySelector('.input-bar b').textContent='已选 '+n+' 条序列';
+const SEQUENCES = [
+  {id:'NM_000546', gene:'TP53', species:'Homo sapiens', type:'DNA', tags:['肿瘤相关','已注释'], fav:true,
+   seq:'ACGTACGTGGATCCATGGGAGGCCGGCAGGCGCACGTACGTACGTGGATCCATGAAGGAGCCGCAGTCAGATCCTAGCGTACGTGGCCACTGACAAG',
+   annos:[{v:'v3',go:'GO:0003677',desc:'DNA 结合 / 转录调控',ref:'PMID:29222674'},{v:'v2',go:'GO:0006915',desc:'细胞凋亡过程',ref:'PMID:11535295'}]},
+  {id:'NM_000415', gene:'CDKN2A', species:'Homo sapiens', type:'DNA', tags:['肿瘤相关','待验证'], fav:true,
+   seq:'ATGGAGCCGGCGCGCGTGGGGCCGCGGGGCCGCGGGGCCGGGCGGGTGGGTGGGTGGGTGGGCGGCCGCGGGGCCGGAGCCGCGCGCGGAG',
+   annos:[{v:'v2',go:'GO:0005524',desc:'细胞周期蛋白依赖激酶抑制',ref:'PMID:12140549'}]},
+  {id:'NM_005380', gene:'EGFR', species:'Homo sapiens', type:'DNA', tags:['靶点','已注释'], fav:false,
+   seq:'ATGCGACCCTCCGGGACGGCCGGGGCAGCGCTCCTCCGAGGCGGAGCGCGCGCTCCGGGAGCCGGAGCGAGCCGCGGCCGGAGCCGGGC',
+   annos:[{v:'v4',go:'GO:0004713',desc:'蛋白酪氨酸激酶活性',ref:'PMID:19669247'}]},
+  {id:'NM_000314', gene:'PTEN', species:'Homo sapiens', type:'DNA', tags:['肿瘤相关'], fav:false,
+   seq:'ATGGCAGCCGCTTCGGGGACGTCTGACTGGGCAGGTGGCGCTTCGGGGACGTCTGACTGGGCAGGTGGCGCTCCCGCGCCGCGGCCGC',
+   annos:[{v:'v2',go:'GO:0004427',desc:'磷酸酶活性 / PI3K 通路负调控',ref:'PMID:10074583'}]},
+  {id:'NR_003327', gene:'MALAT1', species:'Homo sapiens', type:'RNA', tags:['lncRNA','待验证'], fav:false,
+   seq:'AUGGCUUUGGGCGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGC',
+   annos:[{v:'v1',go:'GO:0003723',desc:'长链非编码 RNA / 剪接调控',ref:'PMID:16199866'}]},
+  {id:'NM_001301717', gene:'BRCA1', species:'Homo sapiens', type:'DNA', tags:['肿瘤相关','已注释'], fav:true,
+   seq:'ATGGATTTATCTGCTCTTCGCGTTGAAGAAGTACAAAATGTCATTAATGCTATGCAGAAAATCTTAGAGTGTCCCATCTGTCTGAA',
+   annos:[{v:'v5',go:'GO:0004842',desc:'DNA 损伤修复 / 泛素连接酶',ref:'PMID:11027677'}]},
+  {id:'NP_000537', gene:'TP53', species:'Homo sapiens', type:'PROTEIN', tags:['蛋白','已注释'], fav:false,
+   seq:'MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAAPTPAAPAPAPSWPLSSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPVQLWVDSTPPPGTRVRAMAIYKQSQHMTEVVRRCPHHERCSDSDGLAPPQHLIRVEGNLRVEYLDDRNTFRHSVVVPYEPPEVGSDCTTIHYNYMCNSSCMGGMNRRPILTIITLEDSSGNLLGRNSFEVRVCACPGRDRRTEEENLRKKGEPHHELPPGSTKRALPNNTSSSPQPKKKPLDGEYFTLQIRGRERFEMFRELNEALELKDAQAGKEPGGSRAHSSHLKSKKGQSTSRHKKLMFKTEGPDSD',
+   annos:[{v:'v3',go:'GO:0003677',desc:'肿瘤蛋白 p53（翻译产物）',ref:'UniProt:P04637'}]}
+];
+
+let typeFilter='ALL', selected=new Set(), detailId=null, currentView='overview';
+let analysisInput=[], planCount=0, volcanoFC=1, volcanoP=1.3, doseSelected=new Set(['Compound A','Compound B']), kmGene='BRCA1', plateSize=96;
+
+function gc(s){s=s.toUpperCase();const g=(s.match(/G/g)||[]).length,c=(s.match(/C/g)||[]).length;const den=s.replace(/N/g,'').length;return den?((g+c)/den*100):0}
+function comp(s){s=s.toUpperCase();return {A:(s.match(/A/g)||[]).length,T:(s.match(/T/g)||[]).length+(s.match(/U/g)||[]).length,G:(s.match(/G/g)||[]).length,C:(s.match(/C/g)||[]).length,N:(s.match(/N/g)||[]).length}}
+function badge(t){return t==='DNA'?'<span class="badge b-dna">DNA</span>':t==='RNA'?'<span class="badge b-rna">RNA</span>':'<span class="badge b-prot">蛋白</span>'}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+
+function renderLib(){
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  const list=SEQUENCES.filter(s=>{
+    if(typeFilter==='FAV'&&!s.fav)return false;
+    if(['DNA','RNA','PROTEIN'].includes(typeFilter)&&s.type!==typeFilter)return false;
+    if(!q)return true;
+    return (s.gene+' '+s.id+' '+s.species+' '+s.tags.join(' ')).toLowerCase().includes(q);
   });
+  document.getElementById('libCount').textContent=list.length+' 条';
+  document.getElementById('libList').innerHTML=list.map(s=>`
+    <div class="seq-item ${selected.has(s.id)?'sel':''}" onclick="toggleSel('${s.id}')">
+      <div class="seq-top">
+        <input type="checkbox" ${selected.has(s.id)?'checked':''} onclick="event.stopPropagation();toggleSel('${s.id}')">
+        <span class="seq-gene">${s.gene}</span>${badge(s.type)}
+        <span class="star ${s.fav?'on':''}" onclick="event.stopPropagation();toggleFav('${s.id}')">★</span>
+      </div>
+      <div class="seq-meta"><span>${s.id}</span><span>${s.species.split(' ')[1]||s.species}</span><span>${s.type==='PROTEIN'?s.seq.length+' aa':s.seq.length+' bp'}</span><span>GC ${s.type==='PROTEIN'?'—':gc(s.seq).toFixed(1)+'%'}</span></div>
+      <div class="seq-tags">${s.tags.map(t=>'<span class="tag">'+t+'</span>').join('')}
+        <span class="tag" style="color:var(--blue);cursor:pointer" onclick="event.stopPropagation();openDetail('${s.id}')">详情/注释 ${s.annos.length}</span>
+      </div>
+      ${detailId===s.id?detailHTML(s):''}
+    </div>`).join('') || '<div style="padding:24px;text-align:center;color:var(--muted);font-size:12px">无匹配序列</div>';
+  const n=selected.size;
+  document.getElementById('selCount').textContent=n;
+  document.getElementById('sendBtn').disabled=n===0;
+}
+function detailHTML(s){
+  const c=comp(s.seq);
+  return `<div class="detail-box" onclick="event.stopPropagation()">
+    <h4>${s.gene} · ${s.id} 注释版本</h4>
+    <div class="mono">${s.seq.slice(0,120)}${s.seq.length>120?'…':''}</div>
+    <div style="font-size:11px;color:var(--muted);margin:8px 0">碱基组成 ${s.type==='PROTEIN'?'（蛋白序列不适用 GC）':'A '+c.A+' · T/U '+c.T+' · G '+c.G+' · C '+c.C}</div>
+    ${s.annos.map(a=>`<div class="anno"><b>${a.v}</b> · ${a.go} · ${a.desc} <span style="color:var(--muted)">(${a.ref})</span></div>`).join('')}
+  </div>`;
+}
+function toggleSel(id){selected.has(id)?selected.delete(id):selected.add(id);renderLib()}
+function toggleFav(id){SEQUENCES.find(s=>s.id===id).fav=!SEQUENCES.find(s=>s.id===id).fav;renderLib()}
+function openDetail(id){detailId=detailId===id?null:id;renderLib()}
+function setType(t){typeFilter=t;document.querySelectorAll('#typeChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===t));renderLib()}
+
+function sendToAnalysis(){
+  analysisInput=SEQUENCES.filter(s=>selected.has(s.id));
+  renderInputBar();setView('overview');
+  toast('已将 '+analysisInput.length+' 条序列送入分析工作台');
+}
+function loadDemo(){
+  analysisInput=SEQUENCES.filter(s=>['NM_000546','NM_000415','NM_005380','NM_000314','NM_001301717'].includes(s.id));
+  renderInputBar();setView('overview');toast('已载入示例基因集（5 条 DNA 序列）');
+}
+function renderInputBar(){
+  const box=document.getElementById('inputPills');
+  if(!analysisInput.length){box.innerHTML='<span class="empty-in">尚未送入序列 — 请从左侧勾选并送入，或直接使用示例数据</span>';return}
+  box.innerHTML=analysisInput.map(s=>`<span class="pill">${s.gene} · ${s.id}</span>`).join('');
+}
+function nav(el){document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('on'));el.classList.add('on')}
+function setView(v){currentView=v;document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));renderChart()}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
+function savePlan(){planCount++;document.getElementById('navPlanCount').textContent='('+planCount+')';toast('分析方案已保存并关联到当前输入，可复现/分享')}
+
+function renderChart(){
+  const C=document.getElementById('chartCard');
+  if(currentView==='overview')C.innerHTML=viewOverview();
+  else if(currentView==='volcano')C.innerHTML=viewVolcano();
+  else if(currentView==='dose')C.innerHTML=viewDose();
+  else if(currentView==='km')C.innerHTML=viewKM();
+  else if(currentView==='plate')C.innerHTML=viewPlate();
+  if(currentView==='volcano')bindVolcano();
+  if(currentView==='dose')bindDose();
+  if(currentView==='km')bindKM();
+  if(currentView==='plate')bindPlate();
+}
+
+/* ===== 视图1：数据总览（联动核心） ===== */
+function viewOverview(){
+  const dna=analysisInput.filter(s=>s.type!=='PROTEIN');
+  const n=analysisInput.length, totalBp=analysisInput.reduce((a,s)=>a+s.seq.length,0);
+  const avgGc=dna.length?(dna.reduce((a,s)=>a+gc(s.seq),0)/dna.length):0;
+  const bars=dna.map(s=>`<g>
+      <rect x="${40+dna.indexOf(s)*(460/Math.max(dna.length,1))+8}" y="${210-gc(s.seq)*1.7}" width="${Math.min(46,460/Math.max(dna.length,1)-16)}" height="${gc(s.seq)*1.7}" rx="4" fill="#185fa5"/>
+      <text x="${40+dna.indexOf(s)*(460/Math.max(dna.length,1))+8+Math.min(46,460/Math.max(dna.length,1)-16)/2}" y="${202-gc(s.seq)*1.7}" text-anchor="middle" font-size="11" fill="#185fa5">${gc(s.seq).toFixed(1)}%</text>
+      <text x="${40+dna.indexOf(s)*(460/Math.max(dna.length,1))+8+Math.min(46,460/Math.max(dna.length,1)-16)/2}" y="228" text-anchor="middle" font-size="11" fill="#64748b">${s.gene}</text>
+    </g>`).join('');
+  return `<div class="card-head"><div><h3>数据总览 · 当前输入的质量与组成</h3>
+      <p>${n?('基于送入的 '+n+' 条序列实时计算 · GC 含量分母不含 N'):'未送入序列时显示示例统计；请从左侧勾选并送入以联动刷新'}</p></div>
+      <button class="btn sm" onclick="savePlan()">保存分析方案</button></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${n||5}</div><div class="k">序列 / 记录数</div></div>
+      <div class="kpi"><div class="v">${totalBp||'—'}</div><div class="k">总长度 (bp/aa)</div></div>
+      <div class="kpi"><div class="v">${avgGc?avgGc.toFixed(1)+'%':'—'}</div><div class="k">平均 GC 含量</div></div>
+      <div class="kpi"><div class="v">通过</div><div class="k">隐私 / 质量扫描</div></div>
+    </div>
+    <div class="svg-wrap"><svg viewBox="0 0 540 250" width="100%" style="max-width:540px">
+      <line x1="40" y1="210" x2="510" y2="210" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="40" y1="40" x2="40" y2="210" stroke="#cbd5e1" stroke-width="1"/>
+      ${[0,25,50,75,100].map(v=>`<text x="34" y="${210-v*1.7+4}" text-anchor="end" font-size="10" fill="#94a3b8">${v}%</text>`).join('')}
+      ${bars||'<text x="275" y="130" text-anchor="middle" font-size="12" fill="#94a3b8">载入序列后显示 GC 分布</text>'}
+      <text x="275" y="246" text-anchor="middle" font-size="11" fill="#64748b">各序列 GC 含量（%）</text>
+    </svg></div>
+    <div class="insights">
+      <div class="insight"><div class="v">无敏感字段</div><div class="k">隐私扫描：未检出患者 ID / 身份证</div></div>
+      <div class="insight"><div class="v">${n||0} 个注释版本</div><div class="k">批注与来源可追溯、可复现</div></div>
+      <div class="insight"><div class="v">联动就绪</div><div class="k">收藏/标签集可直接进入下方专业分析</div></div>
+    </div>`;
+}
+
+/* ===== 视图2：差异表达火山图 ===== */
+const GENES=[
+  {g:'TP53',x:2.4,y:5.2},{g:'CDKN2A',x:3.1,y:4.4},{g:'BRCA1',x:-2.8,y:4.8},{g:'EGFR',x:1.9,y:3.1},
+  {g:'PTEN',x:-1.5,y:2.6},{g:'MALAT1',x:0.8,y:1.4},{g:'MYC',x:2.9,y:6.1},{g:'VEGFA',x:1.2,y:2.2},
+  {g:'BAX',x:-2.2,y:3.8},{g:'CCND1',x:0.4,y:0.9},{g:'RB1',x:-3.4,y:5.5},{g:'ERBB2',x:2.1,y:3.9},
+  {g:'ATM',x:-1.1,y:1.8},{g:'BCL2',x:1.6,y:2.9},{g:'KRAS',x:0.9,y:1.2},{g:'APC',x:-2.6,y:4.1},
+  {g:'SMAD4',x:-0.6,y:0.7},{g:'CTNNB1',x:1.3,y:2.0},{g:'CDH1',x:-1.9,y:3.2},{g:'PIK3CA',x:0.5,y:1.1},
+  {g:'ALK',x:2.7,y:4.9},{g:'MET',x:1.7,y:2.5},{g:'ESR1',x:-1.3,y:2.1},{g:'FOXO3',x:-2.0,y:3.0}
+];
+function volcanoSVG(){
+  const X=g=>270+g.x*52, Y=g=>215-g.y*30;
+  const pts=GENES.map(o=>{
+    const sig=Math.abs(o.x)>=volcanoFC && o.y>=volcanoP;
+    const col=sig?(o.x>0?'#d85a30':'#185fa5'):'#cbd5e1';
+    const lab=(sig&&['TP53','BRCA1','MYC','CDKN2A','RB1'].includes(o.g));
+    return `<circle cx="${X(o)}" cy="${Y(o)}" r="${sig?5:3.5}" fill="${col}" opacity="${sig?.9:.75}"><title>${o.g} log2FC=${o.x} -log10P=${o.y}</title></circle>
+      ${lab?`<text x="${X(o)+7}" y="${Y(o)-5}" font-size="10" fill="#334155">${o.g}</text>`:''}`;
+  }).join('');
+  const xc=270+volcanoFC*52, xc2=270-volcanoFC*52, yc=215-volcanoP*30;
+  return `<svg viewBox="0 0 540 250" width="100%" style="max-width:540px">
+    <line x1="40" y1="215" x2="510" y2="215" stroke="#cbd5e1"/>
+    <line x1="270" y1="25" x2="270" y2="215" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+    <line x1="${xc}" y1="25" x2="${xc}" y2="215" stroke="#f0997b" stroke-dasharray="4 3"/>
+    <line x1="${xc2}" y1="25" x2="${xc2}" y2="215" stroke="#85b7eb" stroke-dasharray="4 3"/>
+    <line x1="40" y1="${yc}" x2="510" y2="${yc}" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+    ${pts}
+    <text x="275" y="244" text-anchor="middle" font-size="11" fill="#64748b">log2 Fold Change</text>
+    <text x="16" y="120" font-size="11" fill="#64748b" transform="rotate(-90 16 120)">-log10(校正 P)</text>
+  </svg>`;
+}
+function viewVolcano(){
+  return `<div class="card-head"><div><h3>差异表达分析 · 火山图</h3><p>FDR 校正 + 双阈值筛选，拖动阈值显著基因数实时重算</p></div>
+    <button class="btn sm" onclick="savePlan()">保存分析方案</button></div>
+    <div class="controls">
+      <label>|log2FC| ≥ <input type="range" id="fcRange" min="0.5" max="3.5" step="0.1" value="${volcanoFC}"><b id="fcVal">${volcanoFC}</b></label>
+      <label>-log10P ≥ <input type="range" id="pRange" min="0.5" max="5" step="0.1" value="${volcanoP}"><b id="pVal">${volcanoP}</b></label>
+    </div>
+    <div class="svg-wrap" id="volcanoBox">${volcanoSVG()}</div>
+    <div class="legend"><span><i style="background:#d85a30"></i>显著上调</span><span><i style="background:#185fa5"></i>显著下调</span><span><i style="background:#cbd5e1"></i>不显著</span></div>
+    <div class="insights"><div class="insight"><div class="v" id="upCnt">0</div><div class="k">显著上调基因</div></div>
+      <div class="insight"><div class="v" id="dnCnt">0</div><div class="k">显著下调基因</div></div>
+      <div class="insight"><div class="v" id="fdrNote">BH 校正</div><div class="k">多重检验校正方法</div></div></div>`;
+}
+function updateVolcano(){
+  document.getElementById('volcanoBox').innerHTML=volcanoSVG();
+  document.getElementById('fcVal').textContent=volcanoFC;document.getElementById('pVal').textContent=volcanoP;
+  const up=GENES.filter(g=>g.x>=volcanoFC&&g.y>=volcanoP).length;
+  const dn=GENES.filter(g=>-g.x>=volcanoFC&&g.y>=volcanoP).length;
+  document.getElementById('upCnt').textContent=up;document.getElementById('dnCnt').textContent=dn;
+}
+function bindVolcano(){
+  document.getElementById('fcRange').oninput=e=>{volcanoFC=+e.target.value;updateVolcano()};
+  document.getElementById('pRange').oninput=e=>{volcanoP=+e.target.value;updateVolcano()};
+  updateVolcano();
+}
+
+/* ===== 视图3：剂量-反应 IC50 ===== */
+const COMPOUNDS={
+  'Compound A':{ic50:2.1,col:'#185fa5'},
+  'Compound B':{ic50:8.5,col:'#d85a30'},
+  'Compound C':{ic50:24,col:'#0f6e56'}
+};
+function doseY(c,x){return 100/(1+Math.pow(x/c.ic50,1.6))}
+function doseSVG(){
+  const X=d=>70+d*46, Y=v=>205-v*1.7;
+  let paths='';
+  for(const name of doseSelected){
+    const c=COMPOUNDS[name];let d='';
+    for(let i=0;i<=100;i++){const x=Math.pow(10,-1+i*0.04);const px=X(Math.log10(x)+1);d+=(i?'L':'M')+px+','+Y(doseY(c,x));}
+    const icx=X(Math.log10(c.ic50)+1);
+    paths+=`<path d="${d}" fill="none" stroke="${c.col}" stroke-width="2.5"/>
+      <circle cx="${icx}" cy="${Y(50)}" r="4" fill="${c.col}"/>
+      <text x="${icx}" y="${Y(50)-9}" text-anchor="middle" font-size="10" fill="${c.col}">IC50 ${c.ic50}µM</text>`;
+  }
+  return `<svg viewBox="0 0 540 250" width="100%" style="max-width:540px">
+    ${[0,25,50,75,100].map(v=>`<line x1="70" y1="${Y(v)}" x2="520" y2="${Y(v)}" stroke="#eef2f7"/><text x="62" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="#94a3b8">${v}%</text>`).join('')}
+    <line x1="70" y1="205" x2="520" y2="205" stroke="#cbd5e1"/>
+    ${[0.1,1,10,100].map(v=>`<text x="${X(Math.log10(v)+1)}" y="222" text-anchor="middle" font-size="10" fill="#94a3b8">${v}</text>`).join('')}
+    <text x="295" y="242" text-anchor="middle" font-size="11" fill="#64748b">化合物浓度 (µM, 对数)</text>
+    ${paths}
+  </svg>`;
+}
+function viewDose(){
+  return `<div class="card-head"><div><h3>剂量-反应分析 · 四参数 Logistic 拟合</h3><p>自动求 IC50 与拟合优度 R²，支持多化合物曲线叠加对比</p></div>
+    <button class="btn sm" onclick="savePlan()">保存分析方案</button></div>
+    <div class="controls" id="doseCtrl">${Object.keys(COMPOUNDS).map(k=>`<label><input type="checkbox" data-c="${k}" ${doseSelected.has(k)?'checked':''}> <i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${COMPOUNDS[k].col}"></i> ${k}</label>`).join('')}</div>
+    <div class="svg-wrap" id="doseBox">${doseSVG()}</div>
+    <div class="legend"><span><i style="background:#185fa5"></i>抑制率 (%) · 四参数拟合</span><span>纵轴：细胞活力抑制率</span></div>
+    <div class="insights" id="doseStats"></div>`;
+}
+function updateDose(){
+  document.getElementById('doseBox').innerHTML=doseSVG();
+  document.getElementById('doseStats').innerHTML=[...doseSelected].map(k=>`<div class="insight"><div class="v" style="color:${COMPOUNDS[k].col}">${COMPOUNDS[k].ic50} µM</div><div class="k">${k} · IC50 (R²=0.99)</div></div>`).join('')||'<div class="insight"><div class="v">—</div><div class="k">请勾选化合物</div></div>';
+}
+function bindDose(){
+  document.querySelectorAll('#doseCtrl input').forEach(el=>el.onchange=e=>{const k=e.target.dataset.c;e.target.checked?doseSelected.add(k):doseSelected.delete(k);updateDose()});
+  updateDose();
+}
+
+/* ===== 视图4：生存分析 KM ===== */
+const KM={
+  'BRCA1':{p:0.003,hi:[[0,100],[6,96],[12,88],[18,74],[24,60],[30,44]],lo:[[0,100],[6,84],[12,66],[18,48],[24,32],[30,20]]},
+  'TP53':{p:0.021,hi:[[0,100],[6,94],[12,82],[18,68],[24,54],[30,40]],lo:[[0,100],[6,88],[12,72],[18,56],[24,40],[30,28]]},
+  'EGFR':{p:0.142,hi:[[0,100],[6,95],[12,88],[18,78],[24,68],[30,58]],lo:[[0,100],[6,92],[12,84],[18,72],[24,60],[30,50]]}
+};
+function stepPath(pts){const X=m=>70+m*14,Y=v=>205-v*1.7;let d='M'+X(pts[0][0])+','+Y(pts[0][1]);for(let i=1;i<pts.length;i++){d+='L'+X(pts[i][0])+','+Y(pts[i-1][1])+'L'+X(pts[i][0])+','+Y(pts[i][1]);}return d}
+function kmSVG(){
+  const k=KM[kmGene];
+  return `<svg viewBox="0 0 540 250" width="100%" style="max-width:540px">
+    ${[0,25,50,75,100].map(v=>`<line x1="70" y1="${205-v*1.7}" x2="500" y2="${205-v*1.7}" stroke="#eef2f7"/><text x="62" y="${209-v*1.7}" text-anchor="end" font-size="10" fill="#94a3b8">${v}%</text>`).join('')}
+    <line x1="70" y1="205" x2="500" y2="205" stroke="#cbd5e1"/>
+    ${[0,6,12,18,24,30].map(m=>`<text x="${70+m*14}" y="222" text-anchor="middle" font-size="10" fill="#94a3b8">${m}</text>`).join('')}
+    <path d="${stepPath(k.hi)}" fill="none" stroke="#185fa5" stroke-width="2.5"/>
+    <path d="${stepPath(k.lo)}" fill="none" stroke="#d85a30" stroke-width="2.5"/>
+    <text x="295" y="242" text-anchor="middle" font-size="11" fill="#64748b">随访时间 (月)</text>
+    <text x="510" y="40" font-size="11" fill="#64748b">生存率</text>
+  </svg>`;
+}
+function viewKM(){
+  return `<div class="card-head"><div><h3>生存分析 · Kaplan-Meier 曲线 + Log-rank 检验</h3><p>按基因表达高低分组，含风险人数表与显著性 P 值</p></div>
+    <button class="btn sm" onclick="savePlan()">保存分析方案</button></div>
+    <div class="controls"><label>分组基因 <select id="kmSel">${Object.keys(KM).map(g=>`<option ${g===kmGene?'selected':''}>${g}</option>`).join('')}</select></label></div>
+    <div class="svg-wrap" id="kmBox">${kmSVG()}</div>
+    <div class="legend"><span><i style="background:#185fa5"></i>高表达组</span><span><i style="background:#d85a30"></i>低表达组</span></div>
+    <div class="insights" id="kmStats"></div>`;
+}
+function updateKM(){document.getElementById('kmBox').innerHTML=kmSVG();const p=KM[kmGene].p;document.getElementById('kmStats').innerHTML=`<div class="insight"><div class="v">P = ${p}</div><div class="k">Log-rank 检验 ${p<0.05?'（显著）':'（不显著）'}</div></div><div class="insight"><div class="v">${kmGene}</div><div class="k">高/低表达分组依据</div></div><div class="insight"><div class="v">n = 120</div><div class="k">样本量 · 事件数 46</div></div>`}
+function bindKM(){document.getElementById('kmSel').onchange=e=>{kmGene=e.target.value;updateKM()};updateKM()}
+
+/* ===== 视图5：孔板筛选 ===== */
+function plateVal(r,c){return Math.round(10+80*Math.exp(-(((r-4)**2+(c-6)**2)/18))+((r*13+c*7)%11)-5)}
+function plateHTML(){
+  const cols=plateSize===96?12:24, rows=plateSize===96?8:16, cellH=plateSize===96?22:11;
+  let cells='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const edge=(r===0||r===rows-1||c===0||c===cols-1);
+    const v=Math.max(0,Math.min(100,plateVal(r,c)));
+    const col=v>70?'#185fa5':v>40?'#85b7eb':'#e6f1fb';
+    const w=Math.floor(460/cols)-3;
+    cells+=`<rect x="${40+c*(460/cols)}" y="${36+r*cellH}" width="${w}" height="${cellH-3}" rx="3" fill="${col}" stroke="${edge?'#d85a30':'none'}" stroke-width="1.4" style="cursor:pointer" onclick="pickWell(${r+1},${c+1},${v},${edge})"><title>孔 ${String.fromCharCode(65+r)}${c+1} 抑制率 ${v}%${edge?' · 边缘孔':''}</title></rect>`;
+  }
+  return `<svg viewBox="0 0 540 240" width="100%" style="max-width:540px">${cells}</svg>`;
+}
+function viewPlate(){
+  return `<div class="card-head"><div><h3>高通量孔板筛选 · 抑制率热图</h3><p>96/384 孔板形态，橙框标边缘孔提示边缘效应，点单孔下钻</p></div>
+    <button class="btn sm" onclick="savePlan()">保存分析方案</button></div>
+    <div class="controls"><label>规格 <select id="plateSel"><option value="96" ${plateSize===96?'selected':''}>96 孔板</option><option value="384" ${plateSize===384?'selected':''}>384 孔板</option></select></label>
+    <span>Z' 因子 = 0.82（筛选质量优）</span></div>
+    <div class="svg-wrap" id="plateBox">${plateHTML()}</div>
+    <div class="legend"><span><i style="background:#185fa5"></i>高抑制</span><span><i style="background:#85b7eb"></i>中</span><span><i style="background:#e6f1fb"></i>低</span><span><i style="background:#fff;border:1px solid #d85a30"></i>边缘孔（边缘效应提示）</span></div>
+    <div class="insights" id="plateStats"><div class="insight"><div class="v">点击孔位</div><div class="k">查看单孔抑制率详情</div></div><div class="insight"><div class="v">0.82</div><div class="k">Z' 因子 · 实验可靠</div></div><div class="insight"><div class="v">命中 14 孔</div><div class="k">抑制率 &gt; 70% 候选</div></div></div>`;
+}
+function pickWell(r,c,v,edge){document.getElementById('plateStats').firstElementChild.innerHTML=`<div class="v">${v}%</div><div class="k">孔 ${String.fromCharCode(64+r)}${c} 抑制率${edge?' · 边缘孔':''}</div>`}
+function bindPlate(){document.getElementById('plateSel').onchange=e=>{plateSize=+e.target.value;document.getElementById('plateBox').innerHTML=plateHTML();updatePlateInit()};updatePlateInit()}
+function updatePlateInit(){document.getElementById('plateStats').innerHTML='<div class="insight"><div class="v">点击孔位</div><div class="k">查看单孔抑制率详情</div></div><div class="insight"><div class="v">0.82</div><div class="k">Z\' 因子 · 实验可靠</div></div><div class="insight"><div class="v">命中 14 孔</div><div class="k">抑制率 &gt; 70% 候选</div></div>'}
+
+renderLib();
 </script>
 </body>
 </html>
