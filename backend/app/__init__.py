@@ -53,6 +53,7 @@ def create_app(with_seed: bool = True) -> Flask:
     def health():
         return jsonify({"status": "ok", "service": "BioSeqViz", "database": db.parse_database_url(config.DATABASE_URL)[0]})
 
-    from .routes import auth
+    from .routes import auth, sequences
     app.register_blueprint(auth.bp)
+    app.register_blueprint(sequences.bp)
     return app
