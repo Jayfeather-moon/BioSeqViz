@@ -51,7 +51,7 @@
 ├── .gitignore          # 排除密钥、依赖、日志、备份与上传数据
 ├── .env.example        # 环境变量模板（不含真实凭据）
 ├── README.md           # 项目说明
-├── docs/               # 14 章选题说明表、三层架构说明、开发部署指南
+├── docs/               # 14 章选题说明表、三层架构说明、开发部署指南、阿里云部署实操手册、分支结构说明与验收证据
 ├── prototype/          # 融合版高保真交互原型（离线可打开）
 ├── database/           # MySQL 8.0 / SQLite 结构脚本
 ├── backend/            # Flask 服务端、分析服务、API 与自检脚本
@@ -68,7 +68,7 @@ cd backend && ../.venv/Scripts/python.exe run.py
 cd frontend && npm install && npm run dev
 ```
 
-演示账号 `demo` / `demo123456`。详细生产部署（MySQL 8.0 / Nginx / Gunicorn / HTTPS）见 `docs/开发部署指南.md`。
+演示账号 `demo` / `demo123456`。本地联调与生产部署要点见 `docs/开发部署指南.md`；**阿里云 ECS 部署、HTTPS、安全加固、日志轮转、OSS 每日备份与恢复演练的逐步实操**见 `docs/阿里云部署与安全加固实操手册.md`；Git 验收材料见 `docs/分支结构说明.md` 与 `docs/evidence/git-log.png`。
 
 ## 原型图
 
