@@ -1,35 +1,69 @@
-"""脱敏/模拟示例数据初始化：不含任何真实患者或真实临床数据。"""
+"""示例数据初始化：与融合版原型一致的公共数据库序列片段，无任何真实患者数据。"""
 import json
-import random
 
 from .db import session_scope
 from .security import hash_password
 from .services.stats import compute_composition
 
+# 结构与 bioseqviz-prototype.html 中 SEQUENCES 保持一致
 SAMPLE_SEQUENCES = [
-    ("SIM_TP53_001", "TP53", "Homo sapiens", "DNA", 240, "肿瘤抑制基因模拟片段", "cell cycle arrest", "GO:0007050"),
-    ("SIM_EGFR_002", "EGFR", "Homo sapiens", "DNA", 270, "表皮生长因子受体模拟片段", "MAPK signaling", "GO:0007173"),
-    ("SIM_BRCA1_003", "BRCA1", "Homo sapiens", "DNA", 230, "DNA 修复相关模拟片段", "homologous recombination", "GO:0000724"),
-    ("SIM_KRAS_004", "KRAS", "Homo sapiens", "DNA", 210, "小 GTP 酶模拟片段", "Ras signaling", "GO:0007265"),
-    ("SIM_MYC_005", "MYC", "Homo sapiens", "DNA", 220, "转录因子模拟片段", "cell proliferation", "GO:0008284"),
-    ("SIM_PTEN_006", "PTEN", "Homo sapiens", "DNA", 250, "磷酸酶模拟片段", "PI3K-Akt signaling", "GO:0016311"),
-    ("SIM_VEGFA_007", "VEGFA", "Homo sapiens", "RNA", 200, "血管生成因子模拟转录本", "angiogenesis", "GO:0001525"),
-    ("SIM_IL6_008", "IL6", "Homo sapiens", "RNA", 190, "炎症因子模拟转录本", "cytokine signaling", "GO:0006954"),
+    {
+        "accession": "NM_000546", "gene_name": "TP53", "organism": "Homo sapiens", "seq_type": "DNA",
+        "sequence": "ACGTACGTGGATCCATGGGAGGCCGGCAGGCGCACGTACGTACGTGGATCCATGAAGGAGCCGCAGTCAGATCCTAGCGTACGTGGCCACTGACAAG",
+        "tags": ["肿瘤相关", "已注释"], "favorite": True,
+        "annotations": [
+            (3, "GO:0003677", "DNA 结合 / 转录调控", "DNA binding", "PMID:29222674"),
+            (2, "GO:0006915", "细胞凋亡过程", "apoptotic process", "PMID:11535295"),
+        ],
+    },
+    {
+        "accession": "NM_000415", "gene_name": "CDKN2A", "organism": "Homo sapiens", "seq_type": "DNA",
+        "sequence": "ATGGAGCCGGCGCGCGTGGGGCCGCGGGGCCGCGGGGCCGGGCGGGTGGGTGGGTGGGTGGGCGGCCGCGGGGCCGGAGCCGCGCGCGGAG",
+        "tags": ["肿瘤相关", "待验证"], "favorite": True,
+        "annotations": [(2, "GO:0005524", "细胞周期蛋白依赖激酶抑制", "cell cycle", "PMID:12140549")],
+    },
+    {
+        "accession": "NM_005380", "gene_name": "EGFR", "organism": "Homo sapiens", "seq_type": "DNA",
+        "sequence": "ATGCGACCCTCCGGGACGGCCGGGGCAGCGCTCCTCCGAGGCGGAGCGCGCGCTCCGGGAGCCGGAGCGAGCCGCGGCCGGAGCCGGGC",
+        "tags": ["靶点", "已注释"], "favorite": False,
+        "annotations": [(4, "GO:0004713", "蛋白酪氨酸激酶活性", "MAPK signaling", "PMID:19669247")],
+    },
+    {
+        "accession": "NM_000314", "gene_name": "PTEN", "organism": "Homo sapiens", "seq_type": "DNA",
+        "sequence": "ATGGCAGCCGCTTCGGGGACGTCTGACTGGGCAGGTGGCGCTTCGGGGACGTCTGACTGGGCAGGTGGCGCTCCCGCGCCGCGGCCGC",
+        "tags": ["肿瘤相关"], "favorite": False,
+        "annotations": [(2, "GO:0004427", "磷酸酶活性 / PI3K 通路负调控", "PI3K-Akt signaling", "PMID:10074583")],
+    },
+    {
+        "accession": "NR_003327", "gene_name": "MALAT1", "organism": "Homo sapiens", "seq_type": "RNA",
+        "sequence": "AUGGCUUUGGGCGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGCGGGGUGGGC",
+        "tags": ["lncRNA", "待验证"], "favorite": False,
+        "annotations": [(1, "GO:0003723", "长链非编码 RNA / 剪接调控", "RNA splicing", "PMID:16199866")],
+    },
+    {
+        "accession": "NM_001301717", "gene_name": "BRCA1", "organism": "Homo sapiens", "seq_type": "DNA",
+        "sequence": "ATGGATTTATCTGCTCTTCGCGTTGAAGAAGTACAAAATGTCATTAATGCTATGCAGAAAATCTTAGAGTGTCCCATCTGTCTGAA",
+        "tags": ["肿瘤相关", "已注释"], "favorite": True,
+        "annotations": [(5, "GO:0004842", "DNA 损伤修复 / 泛素连接酶", "homologous recombination", "PMID:11027677")],
+    },
+    {
+        "accession": "NP_000537", "gene_name": "TP53", "organism": "Homo sapiens", "seq_type": "PROTEIN",
+        "sequence": (
+            "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAAPTPAAPAPAPSWPLSSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPVQLWVDSTPPPGTRVRAMAIYKQSQHMTEVVRRCPHHERCSDSDGLAPPQHLIRVEGNLRVEYLDDRNTFRHSVVVPYEPPEVGSDCTTIHYNYMCNSSCMGGMNRRPILTIITLEDSSGNLLGRNSFEVRVCACPGRDRRTEEENLRKKGEPHHELPPGSTKRALPNNTSSSPQPKKKPLDGEYFTLQIRGRERFEMFRELNEALELKDAQAGKEPGGSRAHSSHLKSKKGQSTSRHKKLMFKTEGPDSD"
+        ),
+        "tags": ["蛋白", "已注释"], "favorite": False,
+        "annotations": [(3, "GO:0003677", "肿瘤蛋白 p53（翻译产物）", "DNA binding", "UniProt:P04637")],
+    },
 ]
 
 TAGS = [
-    ("肿瘤标志物", "#F56C6C"),
-    ("药物靶点", "#409EFF"),
-    ("差异表达", "#E6A23C"),
-    ("模拟数据集", "#67C23A"),
-    ("优先复核", "#909399"),
+    ("肿瘤相关", "#F56C6C"),
+    ("已注释", "#409EFF"),
+    ("待验证", "#E6A23C"),
+    ("靶点", "#0F6E56"),
+    ("lncRNA", "#534AB7"),
+    ("蛋白", "#909399"),
 ]
-
-
-def _mock_sequence(length: int, seq_type: str, rng: random.Random) -> str:
-    alphabet = "ATCGN" if seq_type == "DNA" else "AUGCN"
-    weights = [28, 22, 22, 24, 4] if seq_type == "DNA" else [28, 22, 22, 24, 4]
-    return "".join(rng.choices(alphabet, weights=weights, k=length))
 
 
 def seed_if_empty() -> None:
@@ -42,65 +76,52 @@ def seed_if_empty() -> None:
             "INSERT INTO sys_user (username, password_hash, salt, role) VALUES (?, ?, ?, ?)",
             ("demo", hashed, salt, "researcher"),
         )
-        user_id = db.execute("SELECT id FROM sys_user WHERE username = ?", ("demo",)).fetchone()[0]
+        user_id = db.fetchone("SELECT id FROM sys_user WHERE username = ?", ("demo",))["id"]
 
-        rng = random.Random(20261226)
         seq_ids = {}
-        for accession, gene, organism, seq_type, length, desc, pathway, go in SAMPLE_SEQUENCES:
-            seq = _mock_sequence(length, seq_type, rng)
-            stats = compute_composition(seq, seq_type)
+        for item in SAMPLE_SEQUENCES:
+            stats = compute_composition(item["sequence"], item["seq_type"])
             db.execute(
                 """INSERT INTO sequence
                    (accession, gene_name, organism, seq_type, sequence, length,
                     a_count, t_count, c_count, g_count, n_count, gc_content, owner_id)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (accession, gene, organism, seq_type, seq, stats["length"],
-                 stats["a_count"], stats["t_count"], stats["c_count"], stats["g_count"],
-                 stats["n_count"], stats["gc_content"], user_id),
+                (item["accession"], item["gene_name"], item["organism"], item["seq_type"],
+                 item["sequence"], stats["length"], stats["a_count"], stats["t_count"],
+                 stats["c_count"], stats["g_count"], stats["n_count"], stats["gc_content"], user_id),
             )
-            sid = db.execute("SELECT id FROM sequence WHERE accession = ?", (accession,)).fetchone()[0]
-            seq_ids[gene] = sid
-            db.execute(
-                """INSERT INTO annotation (sequence_id, version, go_term, description, pathway, reference_pubmed, created_by)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                (sid, 1, go, desc + "（初版模拟注释）", pathway, "SIM-PUBMED-0001", user_id),
-            )
-            if gene in ("TP53", "EGFR", "BRCA1"):
+            sid = db.fetchone("SELECT id FROM sequence WHERE accession = ?", (item["accession"],))["id"]
+            seq_ids[item["accession"]] = sid
+            for version, go_term, desc, pathway, ref in item["annotations"]:
                 db.execute(
                     """INSERT INTO annotation (sequence_id, version, go_term, description, pathway, reference_pubmed, created_by)
                        VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                    (sid, 2, go, desc + "（复核补充功能位点说明）", pathway, "SIM-PUBMED-0002", user_id),
+                    (sid, version, go_term, desc, pathway, ref, user_id),
                 )
 
         tag_ids = {}
         for name, color in TAGS:
             db.execute("INSERT INTO tag (name, color) VALUES (?, ?)", (name, color))
             tag_ids[name] = db.execute("SELECT id FROM tag WHERE name = ?", (name,)).fetchone()[0]
-
-        for gene, tag_name in [
-            ("TP53", "肿瘤标志物"), ("EGFR", "药物靶点"), ("BRCA1", "肿瘤标志物"),
-            ("KRAS", "药物靶点"), ("VEGFA", "差异表达"), ("IL6", "差异表达"),
-        ]:
-            db.execute("INSERT INTO sequence_tag (sequence_id, tag_id) VALUES (?, ?)", (seq_ids[gene], tag_ids[tag_name]))
-        for gene in ("TP53", "EGFR", "BRCA1", "KRAS"):
-            db.execute("INSERT INTO sequence_tag (sequence_id, tag_id) VALUES (?, ?)", (seq_ids[gene], tag_ids["模拟数据集"]))
-
-        for gene in ("TP53", "EGFR", "BRCA1"):
-            db.execute(
-                "INSERT INTO collection (user_id, sequence_id, note) VALUES (?, ?, ?)",
-                (user_id, seq_ids[gene], "候选靶点，待送入分析工作台"),
-            )
+        for item in SAMPLE_SEQUENCES:
+            sid = seq_ids[item["accession"]]
+            for tag_name in item["tags"]:
+                db.execute("INSERT INTO sequence_tag (sequence_id, tag_id) VALUES (?, ?)", (sid, tag_ids[tag_name]))
+            if item["favorite"]:
+                db.execute(
+                    "INSERT INTO collection (user_id, sequence_id, note) VALUES (?, ?, ?)",
+                    (user_id, sid, "候选靶点，待送入分析工作台"),
+                )
 
         db.execute(
             """INSERT INTO analysis_result (user_id, title, analysis_type, input_sequence_ids, params, result_payload)
                VALUES (?, ?, ?, ?, ?, ?)""",
             (user_id, "示例：TP53/EGFR 质量与隐私扫描", "quality",
-             json.dumps([seq_ids["TP53"], seq_ids["EGFR"]]),
+             json.dumps([seq_ids["NM_000546"], seq_ids["NM_005380"]]),
              json.dumps({"scan_sensitive": True}),
-             json.dumps({"summary": "模拟数据无敏感患者字段，质量评分 96"})
-            ),
+             json.dumps({"summary": "公共数据库序列片段无敏感患者字段，质量评分 96"})),
         )
         db.execute(
             "INSERT INTO operation_logs (user_id, action, target_type, target_id, detail, ip) VALUES (?, ?, ?, ?, ?, ?)",
-            (user_id, "seed", "database", "init", "初始化脱敏模拟示例数据 8 条序列", "127.0.0.1"),
+            (user_id, "seed", "database", "init", "初始化公共数据库示例序列 7 条", "127.0.0.1"),
         )
