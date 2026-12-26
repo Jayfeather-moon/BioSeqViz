@@ -75,6 +75,9 @@ dump/
 *.sql
 *.sql.gz
 *.dump
+# 放行版本受控的数据库结构脚本，仍排除 mysqldump 等备份产物
+!database/schema_*.sql
+!database/seed_*.sql
 *.db
 *.sqlite3
 
