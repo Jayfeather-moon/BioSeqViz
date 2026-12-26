@@ -12,6 +12,12 @@
 
 ## [Unreleased]
 
+## [v0.2.2] - 2026-12-26
+
+### Docs
+- 新增 `docs/分支结构说明.md`：记录 GitHub 仓库与 `master` / `dev` 双分支职责、分支拓扑图、37 次提交的六阶段迭代分布、`.gitignore` 排除策略实测结果与常用操作命令，作为任务书 Git 版本控制验收材料。
+- 新增 `docs/evidence/git-log.png`：由真实 `git log --graph --oneline --decorate master dev`、`git branch -vv`、`git ls-remote origin master dev` 与 `git rev-list --count master` 输出渲染的验收截图，包含完整提交拓扑与分支列表。
+
 ## [v0.2.1] - 2026-12-26
 
 ### Added
