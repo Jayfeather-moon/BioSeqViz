@@ -17,6 +17,9 @@
 ### Added
 - 新增 `ops/quick-deploy.sh`：面向按量付费 ECS 的简化 HTTP 演示一键部署脚本，自动完成系统依赖安装、代码拉取、`.env` 密钥生成（600 权限）、Python 虚拟环境与 Gunicorn systemd 服务配置、Nginx 80 端口静态前端与 `/api` 反向代理、健康检查自检，并输出前端上传命令与演示账号。
 
+### Fixed
+- `ops/quick-deploy.sh` 代码获取改为优先检测 `/root/BioSeqViz.tar.gz` 离线包：国内 ECS 访问 `raw.githubusercontent.com` / `github.com` 常被重置，改用本地打包上传可零网络依赖完成部署。
+
 ### Docs
 - 更新 `README.md`，补充「简化 HTTP 演示部署」三步流程，与 `docs/阿里云部署与安全加固实操手册.md` 的完整 HTTPS/安全加固路径并列，便于按演示时限选择方案。
 
