@@ -72,10 +72,15 @@ def seed_if_empty() -> None:
         if existing and existing["c"] > 0:
             return
         salt, hashed = hash_password("demo123456")
-        db.execute(
-            "INSERT INTO sys_user (username, password_hash, salt, role) VALUES (?, ?, ?, ?)",
-            ("demo", hashed, salt, "researcher"),
-        )
+        try:
+            db.execute(
+                "INSERT INTO sys_user (username, password_hash, salt, role) VALUES (?, ?, ?, ?)",
+                ("demo", hashed, salt, "researcher"),
+            )
+        except Exception:
+            # 多 worker 并发初始化时用户可能已由其他进程创建，仅在确实不存在时抛出异常
+            if not db.fetchone("SELECT id FROM sys_user WHERE username = ?", ("demo",)):
+                raise
         user_id = db.fetchone("SELECT id FROM sys_user WHERE username = ?", ("demo",))["id"]
 
         seq_ids = {}

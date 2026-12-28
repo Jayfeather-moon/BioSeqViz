@@ -20,6 +20,7 @@
 ### Fixed
 - `ops/quick-deploy.sh` 代码获取改为优先检测 `/root/BioSeqViz.tar.gz` 离线包：国内 ECS 访问 `raw.githubusercontent.com` / `github.com` 常被重置，改用本地打包上传可零网络依赖完成部署。
 - 将脚本选项由 `set -euo pipefail` 调整为 POSIX 兼容的 `set -eu`，消除部分 ECS 环境下 `set: pipefail: invalid option name` 报错。
+- 修复 Gunicorn 多 worker 并发启动时的种子数据唯一键竞态：`backend/app/seed.py` 在用户已存在时跳过重复插入；部署脚本 Gunicorn 改为单 worker `-w 1`，与 SQLite 演示场景匹配。
 
 ### Docs
 - 更新 `README.md`，补充「简化 HTTP 演示部署」三步流程，与 `docs/阿里云部署与安全加固实操手册.md` 的完整 HTTPS/安全加固路径并列，便于按演示时限选择方案。
