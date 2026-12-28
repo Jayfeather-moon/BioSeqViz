@@ -12,6 +12,16 @@
 
 ## [Unreleased]
 
+## [v0.2.5] - 2026-12-28
+
+### Added
+- 新增 `ops/backup.sh`：使用 Python `sqlite3.backup()` 在线一致性备份，gzip 压缩并保留 7 份，支持配置 `OSS_BUCKET` + `ossutil` 上传 OSS，记录 `/var/log/bioseqviz/backup.log`；配合 `/etc/cron.d/bioseqviz-backup` 每日 02:00 自动执行。
+- 新增 `ops/restore_drill.sh`：取最新备份还原至临时库，逐表核对表结构与行数并打印备份 SHA256，输出 `/var/log/bioseqviz/recovery-drill.log`；ECS 首次演练结果 `PASS`（8 表行数全部一致）。
+- 新增验收证据 `docs/evidence/security-checklist.md`、`docs/evidence/backup-recovery-evidence.txt`、`docs/evidence/log-samples.txt`，覆盖安全配置清单、日志轮转与备份恢复演练记录、Web 访问/服务错误/关键操作日志样例。
+
+### Docs
+- 更新 `README.md`，补充验收证据材料索引与 ECS 日志轮转/每日备份配置说明。
+
 ## [v0.2.4] - 2026-12-28
 
 ### Added

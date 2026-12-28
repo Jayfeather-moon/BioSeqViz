@@ -1,0 +1,56 @@
+================================================================
+BioSeqViz 每日备份与恢复演练证据记录
+采集时间: 2026-12-28 14:35:56 CST
+主机: 阿里云 ECS 39.104.24.180 (Ubuntu 22.04 LTS)
+================================================================
+
+[1] 定时任务配置 /etc/cron.d/bioseqviz-backup
+----------------------------------------------------------------
+0 2 * * * root /bin/bash /opt/bioseqviz/ops/backup.sh >> /var/log/bioseqviz/backup-cron.log 2>&1
+cron 服务状态: active
+
+[2] 日志轮转配置 /etc/logrotate.d/bioseqviz
+----------------------------------------------------------------
+/var/log/bioseqviz/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    dateext
+}
+logrotate -d 校验: 通过（Now: 2026-12-28 14:35, no errors）
+
+[3] 备份执行日志 /var/log/bioseqviz/backup.log
+----------------------------------------------------------------
+2026-12-28 14:35:56 OK: 备份完成 /var/backups/bioseqviz/bioseqviz_20261228_143556.db.gz (6172 bytes)
+
+备份产物: -rw------- 1 root root 6.1K Dec 28 14:35 bioseqviz_20261228_143556.db.gz
+备份方式: Python sqlite3 backup API 在线一致性备份 + gzip 压缩 + chmod 600
+保留策略: 最近 7 份（find -mtime +7 -delete）
+
+[4] 恢复演练记录 /var/log/bioseqviz/recovery-drill.log
+----------------------------------------------------------------
+2026-12-28 14:35:56 === 恢复演练开始 ===
+2026-12-28 14:35:56 源库: /var/lib/bioseqviz/bioseqviz.db
+2026-12-28 14:35:56 备份: /var/backups/bioseqviz/bioseqviz_20261228_143556.db.gz
+表数量: 生产库=8 恢复库=8 [PASS]
+  analysis_result: 生产=2 恢复=2 [PASS]
+  annotation: 生产=9 恢复=9 [PASS]
+  collection: 生产=2 恢复=2 [PASS]
+  operation_logs: 生产=12 恢复=12 [PASS]
+  sequence: 生产=7 恢复=7 [PASS]
+  sequence_tag: 生产=13 恢复=13 [PASS]
+  sys_user: 生产=1 恢复=1 [PASS]
+  tag: 生产=6 恢复=6 [PASS]
+备份 SHA256: 93681b00d9cf8f5ce1a8df633088eb8bf6546f67ca7f91eaddcc18d31c6a4f29
+演练结论: PASS - 备份可完整恢复
+2026-12-28 14:35:56 === 恢复演练结束 (exit=0) ===
+
+[5] 服务与健康检查
+----------------------------------------------------------------
+systemctl is-active bioseqviz nginx -> active / active
+curl -fsS http://39.104.24.180/api/health
+{"database":"sqlite","service":"BioSeqViz","status":"ok"}
