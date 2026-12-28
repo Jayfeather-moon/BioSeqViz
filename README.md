@@ -68,7 +68,24 @@ cd backend && ../.venv/Scripts/python.exe run.py
 cd frontend && npm install && npm run dev
 ```
 
-演示账号 `demo` / `demo123456`。本地联调与生产部署要点见 `docs/开发部署指南.md`；**阿里云 ECS 部署、HTTPS、安全加固、日志轮转、OSS 每日备份与恢复演练的逐步实操**见 `docs/阿里云部署与安全加固实操手册.md`；Git 验收材料见 `docs/分支结构说明.md` 与 `docs/evidence/git-log.png`。
+演示账号 `demo` / `demo123456`。
+
+### 简化 HTTP 演示部署（阿里云 ECS，免域名免 HTTPS）
+
+创建 ECS 时选择「密钥对」登录并放行安全组 22/80 端口后，在服务器上执行：
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/Jayfeather-moon/BioSeqViz/master/ops/quick-deploy.sh) <ECS公网IP>
+```
+
+随后在本地上传已构建的前端静态文件并访问：
+
+```bash
+scp -i bioseqviz-key.pem -r frontend/dist/* root@<ECS公网IP>:/var/www/bioseqviz/
+# 浏览器打开 http://<ECS公网IP>/api/health 与 http://<ECS公网IP>
+```
+
+本地联调与生产部署要点见 `docs/开发部署指南.md`；**阿里云 ECS 部署、HTTPS、安全加固、日志轮转、OSS 每日备份与恢复演练的逐步实操**见 `docs/阿里云部署与安全加固实操手册.md`；Git 验收材料见 `docs/分支结构说明.md` 与 `docs/evidence/git-log.png`。
 
 ## 原型图
 
