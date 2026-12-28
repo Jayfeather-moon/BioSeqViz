@@ -24,17 +24,16 @@ else
 fi
 
 echo "==> [2/7] 获取项目代码"
-if [ ! -d /opt/bioseqviz/.git ]; then
+if [ -f /root/BioSeqViz.tar.gz ]; then
+  rm -rf /opt/bioseqviz
+  mkdir -p /opt/bioseqviz
+  tar -xzf /root/BioSeqViz.tar.gz -C /opt/bioseqviz --strip-components=1
+  echo "已从本地 /root/BioSeqViz.tar.gz 解压代码（离线部署，不依赖 GitHub）"
+elif [ ! -d /opt/bioseqviz/.git ]; then
   rm -rf /opt/bioseqviz
   if ! git clone --depth 1 https://github.com/Jayfeather-moon/BioSeqViz.git /opt/bioseqviz; then
-    if [ -f /root/BioSeqViz.tar.gz ]; then
-      mkdir -p /opt/bioseqviz
-      tar -xzf /root/BioSeqViz.tar.gz -C /opt/bioseqviz --strip-components=1
-      echo "已从本地 /root/BioSeqViz.tar.gz 解压代码"
-    else
-      echo "GitHub 拉取失败：可将项目打包为 /root/BioSeqViz.tar.gz 后重新运行本脚本"
-      exit 1
-    fi
+    echo "GitHub 拉取失败：可将项目打包为 /root/BioSeqViz.tar.gz 后重新运行本脚本"
+    exit 1
   fi
 else
   git -C /opt/bioseqviz pull --ff-only || true
