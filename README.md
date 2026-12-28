@@ -85,7 +85,14 @@ scp -i bioseqviz-key.pem -r frontend/dist/* root@<ECS公网IP>:/var/www/bioseqvi
 # 浏览器打开 http://<ECS公网IP>/api/health 与 http://<ECS公网IP>
 ```
 
-本地联调与生产部署要点见 `docs/开发部署指南.md`；**阿里云 ECS 部署、HTTPS、安全加固、日志轮转、OSS 每日备份与恢复演练的逐步实操**见 `docs/阿里云部署与安全加固实操手册.md`；Git 验收材料见 `docs/分支结构说明.md` 与 `docs/evidence/git-log.png`。
+### 运维与验收证据
+
+- 安全配置清单：`docs/evidence/security-checklist.md`
+- 每日备份与恢复演练记录：`docs/evidence/backup-recovery-evidence.txt`（对应 `ops/backup.sh`、`ops/restore_drill.sh`，cron 每日 02:00 执行）
+- 日志样例：`docs/evidence/log-samples.txt`（logrotate 每日轮转、保留 14 天）
+- Git 验收材料：`docs/分支结构说明.md` 与 `docs/evidence/git-log.png`
+
+本地联调与生产部署要点见 `docs/开发部署指南.md`；**阿里云 ECS 部署、HTTPS、安全加固、日志轮转、OSS 每日备份与恢复演练的逐步实操**见 `docs/阿里云部署与安全加固实操手册.md`。
 
 ## 原型图
 
