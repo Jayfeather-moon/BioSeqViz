@@ -87,6 +87,7 @@ scp -i bioseqviz-key.pem -r frontend/dist/* root@<ECS公网IP>:/var/www/bioseqvi
 
 ### 运维与验收证据
 
+- 网络架构图：`docs/evidence/network-architecture.png`（EIP → 安全组 22/80 → VPC 交换机 → ECS Nginx/Gunicorn/SQLite → 每日备份与日志轮转）
 - 安全配置清单：`docs/evidence/security-checklist.md`
 - 每日备份与恢复演练记录：`docs/evidence/backup-recovery-evidence.txt`（对应 `ops/backup.sh`、`ops/restore_drill.sh`，cron 每日 02:00 执行）
 - 日志样例：`docs/evidence/log-samples.txt`（logrotate 每日轮转、保留 14 天）
