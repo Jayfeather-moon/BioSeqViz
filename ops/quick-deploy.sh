@@ -71,7 +71,7 @@ Type=simple
 User=root
 WorkingDirectory=/opt/bioseqviz/backend
 EnvironmentFile=/opt/bioseqviz/.env
-ExecStart=/opt/bioseqviz/.venv/bin/gunicorn -w 2 -b 127.0.0.1:8000 --access-logfile /var/log/bioseqviz/gunicorn-access.log --error-logfile /var/log/bioseqviz/gunicorn-error.log "app:create_app()"
+ExecStart=/opt/bioseqviz/.venv/bin/gunicorn -w 1 -b 127.0.0.1:8000 --access-logfile /var/log/bioseqviz/gunicorn-access.log --error-logfile /var/log/bioseqviz/gunicorn-error.log "app:create_app()"
 Restart=always
 RestartSec=3
 
