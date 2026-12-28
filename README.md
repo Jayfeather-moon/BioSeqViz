@@ -92,6 +92,7 @@ scp -i bioseqviz-key.pem -r frontend/dist/* root@<ECS公网IP>:/var/www/bioseqvi
 - 每日备份与恢复演练记录：`docs/evidence/backup-recovery-evidence.txt`（对应 `ops/backup.sh`、`ops/restore_drill.sh`，cron 每日 02:00 执行）
 - 日志样例：`docs/evidence/log-samples.txt`（logrotate 每日轮转、保留 14 天）
 - Git 验收材料：`docs/分支结构说明.md` 与 `docs/evidence/git-log.png`
+- 演示视频说明：`docs/evidence/演示视频说明.md`（5 分 46 秒录屏视频文件保存在工作区根目录 `BioSeqViz演示视频.mp4`）
 
 本地联调与生产部署要点见 `docs/开发部署指南.md`；**阿里云 ECS 部署、HTTPS、安全加固、日志轮转、OSS 每日备份与恢复演练的逐步实操**见 `docs/阿里云部署与安全加固实操手册.md`。
 
