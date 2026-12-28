@@ -3,7 +3,7 @@
 # 适用系统：Ubuntu 22.04 / Alibaba Cloud Linux 3（root 执行）
 # 用法：bash quick-deploy.sh <ECS公网IP>
 # 部署结构：Nginx(80) 静态前端 /var/www/bioseqviz + /api 反代 -> Gunicorn(127.0.0.1:8000) -> SQLite
-set -euo pipefail
+set -eu
 
 PUBLIC_IP="${1:-}"
 if [ -z "$PUBLIC_IP" ]; then
