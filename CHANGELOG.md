@@ -12,6 +12,14 @@
 
 ## [Unreleased]
 
+## [v0.2.6] - 2026-12-28
+
+### Added
+- 新增任务书第（三）项验收材料 `docs/evidence/network-architecture.png`：标注 EIP、安全组 22/80 最小权限、VPC 与交换机、ECS 内部 Nginx/Gunicorn/SQLite 请求链路，以及 cron 每日备份、logrotate 与恢复演练结果。
+
+### Docs
+- `README.md` 验收证据索引补充网络架构图条目。
+
 ## [v0.2.5] - 2026-12-28
 
 ### Added
